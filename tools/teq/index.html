@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>戴奧辛 TEQ 計算機 | 我的實驗室工具箱</title>
+  <link rel="stylesheet" href="../../style.css">
+  <style>
+    .upload-zone {
+      border: 2px dashed #93c5fd;
+      background-color: #f0f9ff;
+      border-radius: 12px;
+      padding: 1.8rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 1.5rem;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: #0284c7;
+      background-color: #e0f2fe;
+    }
+    .upload-icon {
+      font-size: 2.2rem;
+      margin-bottom: 0.4rem;
+    }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+    .setting-box {
+      background-color: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+    }
+    .setting-box h4 {
+      margin: 0 0 0.6rem 0;
+      font-size: 0.95rem;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .range-inputs {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+    .range-inputs input {
+      width: 78px;
+      padding: 0.35rem 0.5rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    .stats-bar {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background-color: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.6rem 1.1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-num {
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+    .badge-ok {
+      background-color: #d1fae5;
+      color: #065f46;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .badge-warn {
+      background-color: #fef3c7;
+      color: #92400e;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .badge-nd {
+      background-color: #e2e8f0;
+      color: #334155;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .sample-row {
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .sample-row:hover {
+      background-color: #f0f9ff;
+    }
+    .sample-row.selected {
+      background-color: #e0f2fe;
+      font-weight: 600;
+    }
+    .row-alert {
+      background-color: #fffbeb;
+    }
+    .teq-primary {
+      font-weight: 700;
+      color: #0369a1;
+      font-size: 1rem;
+    }
+    .contrib-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .contrib-bar {
+      width: 64px;
+      height: 8px;
+      background-color: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .contrib-bar-fill {
+      height: 100%;
+      background-color: #0284c7;
+      border-radius: 999px;
+    }
+    .tef-preview {
+      margin-top: 0.75rem;
+      max-height: 200px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.82rem;
+    }
+    .tef-preview table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .tef-preview th, .tef-preview td {
+      padding: 0.25rem 0.4rem;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: left;
+    }
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #0284c7;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .nav-back:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- 側邊導覽 -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🔬</span>
+        <div>
+          <h2>實驗室工具箱</h2>
+          <span class="sub-text">Lab Toolbox</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="../../index.html" class="nav-item" style="text-decoration:none;">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-text">工具箱大廳</span>
+        </a>
+
+        <div class="nav-section-title">實驗室小工具</div>
+        <a href="../units/index.html" class="nav-item" style="text-decoration:none;">
+          <span class="nav-icon">📊</span>
+          <span class="nav-text">稀釋與單位換算</span>
+          <span class="badge badge-success">上線</span>
+        </a>
+        <a href="../merge/index.html" class="nav-item" style="text-decoration:none;">
+          <span class="nav-icon">📑</span>
+          <span class="nav-text">多批次結果彙整</span>
+          <span class="badge badge-success">上線</span>
+        </a>
+        <a href="index.html" class="nav-item active" style="text-decoration:none;">
+          <span class="nav-icon">🧬</span>
+          <span class="nav-text">戴奧辛 TEQ 計算機</span>
+          <span class="badge badge-success">上線</span>
+        </a>
+        <a href="../../index.html" class="nav-item" style="text-decoration:none;">
+          <span class="nav-icon">🧪</span>
+          <span class="nav-text">溶液稀釋換算機</span>
+          <span class="badge badge-success">第1週</span>
+        </a>
+
+        <div class="nav-section-title">規劃中</div>
+        <button class="nav-item disabled" title="即將於後續推出">
+          <span class="nav-icon">📈</span>
+          <span class="nav-text">ICP-MS 檢量線計算機</span>
+          <span class="badge badge-muted">敬請期待</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-badge">
+          <span class="shield-icon">🛡️</span>
+          <div>
+            <strong>100% 本機端運算</strong>
+            <p>數據絕不上傳任何伺服器</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 主內容區 -->
+    <main class="main-content">
+      <a href="../../index.html" class="nav-back">← 返回工具箱大廳</a>
+
+      <header class="topbar">
+        <div class="page-title-area">
+          <h1>🧬 戴奧辛 TEQ 計算機</h1>
+          <p>依 WHO 2005 TEF 計算 17 項同源物總毒性當量（預設上限法，並列中位與下限法），並自動檢查 13C 回收率。</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="tag tag-safe">🔒 100% 離線純本機計算</span>
+        </div>
+      </header>
+
+      <div id="alert-container" class="alert-container"></div>
+
+      <!-- 快捷操作與匯出 -->
+      <div class="action-card">
+        <div class="action-card-info">
+          <h3>快捷操作區</h3>
+          <p>可一鍵載入內建戴奧辛範例數據體驗計算，或將結果匯出成中文 Excel 不亂碼的 CSV 檔。</p>
+        </div>
+        <div class="action-btn-group">
+          <button id="btn-load-example" class="btn btn-primary">📂 載入範例資料</button>
+          <button id="btn-export-summary" class="btn btn-secondary" disabled>📥 匯出樣品總表 CSV</button>
+          <button id="btn-export-detail" class="btn btn-outline-primary" disabled>📥 匯出完整明細 CSV</button>
+        </div>
+      </div>
+
+      <!-- 參數設定與上傳區 -->
+      <div class="card">
+        <div class="settings-grid">
+          <div class="setting-box">
+            <h4>
+              <span>🛡️ 13C 回收率品管範圍</span>
+              <span class="badge badge-success">自動提醒</span>
+            </h4>
+            <div class="range-inputs">
+              <label for="min-recovery">下限</label>
+              <input id="min-recovery" type="number" value="40" min="0" max="200" step="1"> %
+              <span>～</span>
+              <label for="max-recovery">上限</label>
+              <input id="max-recovery" type="number" value="130" min="0" max="300" step="1"> %
+            </div>
+            <p style="margin:0.5rem 0 0; font-size:0.82rem; color:#64748b;">
+              超出範圍會亮燈警告，但仍會照常完成 TEQ 計算。
+            </p>
+          </div>
+
+          <div class="setting-box">
+            <h4>
+              <span>📋 TEF 毒性倍率表</span>
+              <span id="tef-source-badge" class="badge badge-success">WHO 2005 預設</span>
+            </h4>
+            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+              <label for="tef-file-input" class="btn btn-outline" style="cursor:pointer; font-size:0.85rem; padding:0.4rem 0.75rem;">
+                📤 上傳自訂 TEF CSV
+              </label>
+              <input id="tef-file-input" type="file" accept=".csv" style="display:none;">
+              <button id="btn-reset-tef" class="btn btn-outline" style="font-size:0.85rem; padding:0.4rem 0.75rem; display:none;">
+                ↺ 還原 WHO 2005
+              </button>
+              <button id="btn-toggle-tef" class="btn btn-outline" style="font-size:0.85rem; padding:0.4rem 0.75rem;">
+                👁️ 檢視目前倍率
+              </button>
+            </div>
+            <div id="tef-preview" class="tef-preview" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- 樣品檔案拖曳上傳區 -->
+        <div id="upload-zone" class="upload-zone" tabindex="0" role="button" aria-label="上傳戴奧辛檢測 CSV 檔案">
+          <div class="upload-icon">📄</div>
+          <h3 style="margin:0 0 0.4rem;">點擊或拖曳「樣品檢測 CSV」到這裡</h3>
+          <p style="margin:0; color:#64748b; font-size:0.9rem;">
+            需包含欄位：<code>Sample</code>、<code>Congener</code>、<code>Conc (pg/g)</code>、<code>DL (pg/g)</code>、<code>13C Recovery (%)</code>
+          </p>
+          <input id="sample-file-input" type="file" accept=".csv" style="display:none;">
+        </div>
+      </div>
+
+      <!-- 計算結果區 -->
+      <div id="results-section" style="display:none;">
+        <div id="stats-bar" class="stats-bar"></div>
+
+        <!-- 樣品總表 -->
+        <div class="card" style="margin-bottom:1.5rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
+            <h3 style="margin:0;">📊 樣品總毒性當量結果 (點選任一列可查看 17 項明細)</h3>
+            <span style="font-size:0.85rem; color:#64748b;">單位：pg TEQ/g</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>樣品編號</th>
+                  <th>Upper Bound TEQ<br><small>(主顯示, ND = 1×DL)</small></th>
+                  <th>Middle Bound TEQ<br><small>(ND = 0.5×DL)</small></th>
+                  <th>Lower Bound TEQ<br><small>(ND = 0)</small></th>
+                  <th>ND 筆數</th>
+                  <th>13C 回收率品管</th>
+                </tr>
+              </thead>
+              <tbody id="summary-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 單一樣品 17 項明細 -->
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
+            <h3 id="detail-title" style="margin:0;">🔍 樣品同源物明細</h3>
+            <span id="detail-subtitle" style="font-size:0.85rem; color:#64748b;"></span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>同源物 (Congener)</th>
+                  <th>實測濃度 (pg/g)</th>
+                  <th>DL (pg/g)</th>
+                  <th>TEF</th>
+                  <th>Upper TEQ</th>
+                  <th>Middle TEQ</th>
+                  <th>Lower TEQ</th>
+                  <th>Upper 貢獻率</th>
+                  <th>13C 回收率 (%)</th>
+                </tr>
+              </thead>
+              <tbody id="detail-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="calculator.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

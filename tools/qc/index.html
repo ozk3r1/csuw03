@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QC 管制圖 | 我的實驗室工具箱</title>
+  <link rel="stylesheet" href="../../style.css">
+  <style>
+    .upload-zone {
+      border: 2px dashed #93c5fd;
+      background-color: #f0f9ff;
+      border-radius: 12px;
+      padding: 1.6rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 1.5rem;
+    }
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: #0284c7;
+      background-color: #e0f2fe;
+    }
+    .upload-icon {
+      font-size: 2.2rem;
+      margin-bottom: 0.4rem;
+    }
+    .controls-row {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background-color: #f8fafc;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.9rem 1.2rem;
+      margin-bottom: 1.2rem;
+    }
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+    .control-group select,
+    .control-group input[type="number"] {
+      padding: 0.35rem 0.6rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #ffffff;
+    }
+    .control-group input[type="number"] {
+      width: 72px;
+    }
+    .stats-bar {
+      display: flex;
+      gap: 0.9rem;
+      margin-bottom: 1.2rem;
+      flex-wrap: wrap;
+    }
+    .stat-pill {
+      background-color: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-num {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .chart-wrapper {
+      position: relative;
+      width: 100%;
+      overflow-x: auto;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      line-height: 1.4;
+      display: none;
+      z-index: 10;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .legend-row {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      font-size: 0.83rem;
+      color: #475569;
+      margin-top: 0.6rem;
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .badge-ok {
+      background-color: #d1fae5;
+      color: #065f46;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .badge-warn {
+      background-color: #fef3c7;
+      color: #92400e;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .badge-out {
+      background-color: #fee2e2;
+      color: #991b1b;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .row-warn {
+      background-color: #fffbeb;
+    }
+    .row-out {
+      background-color: #fef2f2;
+    }
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #0284c7;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .nav-back:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🔬</span>
+        <div>
+          <h2>實驗室工具箱</h2>
+          <span class="sub-text">Lab Toolbox</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="../../index.html" class="nav-item" style="text-decoration:none;">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-text">工具箱大廳</span>
+        </a>
+
+        <div class="nav-section-title">實驗室小工具</div>
+        <a href="../units/index.html" class="nav-item" style="text-decoration:none;">
+          <span class="nav-icon">📊</span>
+          <span class="nav-text">稀釋與單位換算</span>
+          <span class="badge badge-success">上線</span>
+        </a>
+        <a href="../merge/index.html" class="nav-item" style="text-decoration:none;">
+          <span class="nav-icon">📑</span>
+          <span class="nav-text">多批次結果彙整</span>
+          <span class="badge badge-success">上線</span>
+        </a>
+        <a href="../teq/index.html" class="nav-item" style="text-decoration:none;">
+          <span class="nav-icon">🧬</span>
+          <span class="nav-text">戴奧辛 TEQ 計算機</span>
+          <span class="badge badge-success">上線</span>
+        </a>
+        <a href="index.html" class="nav-item active" style="text-decoration:none;">
+          <span class="nav-icon">📉</span>
+          <span class="nav-text">QC 管制圖</span>
+          <span class="badge badge-success">上線</span>
+        </a>
+        <a href="../../index.html" class="nav-item" style="text-decoration:none;">
+          <span class="nav-icon">🧪</span>
+          <span class="nav-text">溶液稀釋換算機</span>
+          <span class="badge badge-success">第1週</span>
+        </a>
+
+        <div class="nav-section-title">規劃中</div>
+        <button class="nav-item disabled">
+          <span class="nav-icon">📈</span>
+          <span class="nav-text">ICP-MS 檢量線計算機</span>
+          <span class="badge badge-muted">敬請期待</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-badge">
+          <span class="shield-icon">🛡️</span>
+          <div>
+            <strong>100% 本機端運算</strong>
+            <p>數據絕不上傳任何伺服器</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <a href="../../index.html" class="nav-back">← 返回工具箱大廳</a>
+
+      <header class="topbar">
+        <div class="page-title-area">
+          <h1>📉 QC 管制圖</h1>
+          <p>追蹤實驗室品管樣品 (LCS) 回收率時間趨勢，支援「平均值 ±2s / ±3s」與「固定公差」雙模式判定。</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="tag tag-safe">🔒 100% 離線純本機計算</span>
+        </div>
+      </header>
+
+      <div id="alert-container" class="alert-container"></div>
+
+      <div class="action-card">
+        <div class="action-card-info">
+          <h3>快捷操作區</h3>
+          <p>可一鍵載入 40 天 Pb 回收率範例數據，或將判定結果匯出為中文 Excel 不亂碼的 CSV。</p>
+        </div>
+        <div class="action-btn-group">
+          <button id="btn-load-example" class="btn btn-primary">📂 載入範例資料</button>
+          <button id="btn-export-csv" class="btn btn-secondary" disabled>📥 匯出判定結果 CSV</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="controls-row">
+          <div class="control-group">
+            <label for="group-select"><strong>品管組別：</strong></label>
+            <select id="group-select" disabled>
+              <option value="">請先載入資料</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <label for="mode-select"><strong>界線模式：</strong></label>
+            <select id="mode-select">
+              <option value="sd">標準差模式 (Mean ± 2s / ± 3s)</option>
+              <option value="fixed">固定公差模式 (預設 85%～115%)</option>
+            </select>
+          </div>
+
+          <div id="fixed-inputs" class="control-group" style="display:none;">
+            <label for="fixed-min">下限</label>
+            <input id="fixed-min" type="number" value="85" step="0.5">%
+            <label for="fixed-max">上限</label>
+            <input id="fixed-max" type="number" value="115" step="0.5">%
+          </div>
+        </div>
+
+        <div id="upload-zone" class="upload-zone" tabindex="0" role="button" aria-label="上傳 QC 回收率 CSV">
+          <div class="upload-icon">📄</div>
+          <h3 style="margin:0 0 0.4rem;">點擊或拖曳「QC 回收率 CSV」到這裡</h3>
+          <p style="margin:0; color:#64748b; font-size:0.9rem;">
+            需包含欄位：<code>Date</code>、<code>QC Sample</code>、<code>Element</code>、<code>Recovery (%)</code>
+          </p>
+          <input id="qc-file-input" type="file" accept=".csv" style="display:none;">
+        </div>
+      </div>
+
+      <div id="results-section" style="display:none;">
+        <div id="stats-bar" class="stats-bar"></div>
+
+        <div class="chart-wrapper">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+            <h3 id="chart-title" style="margin:0;">📈 回收率管制趨勢圖</h3>
+            <span id="chart-limits-text" style="font-size:0.85rem; color:#475569;"></span>
+          </div>
+          <div id="svg-container"></div>
+          <div id="chart-tooltip" class="chart-tooltip"></div>
+          <div class="legend-row">
+            <span class="legend-item"><span class="dot" style="background:#0284c7;"></span> 正常點位</span>
+            <span class="legend-item"><span class="dot" style="background:#eab308;"></span> 警告 / 連續 7 點同側</span>
+            <span class="legend-item"><span class="dot" style="background:#dc2626;"></span> 失控 (超出界線)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.8rem;">
+            <h3 style="margin:0;">📋 每日品管判定明細</h3>
+            <label style="font-size:0.88rem; cursor:pointer; display:inline-flex; align-items:center; gap:0.4rem;">
+              <input id="filter-alerts" type="checkbox">
+              只顯示警告與失控點位
+            </label>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>日期 (Date)</th>
+                  <th>品管樣品</th>
+                  <th>項目</th>
+                  <th>回收率 (%)</th>
+                  <th>判定狀態</th>
+                  <th>說明</th>
+                </tr>
+              </thead>
+              <tbody id="detail-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="calculator.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
