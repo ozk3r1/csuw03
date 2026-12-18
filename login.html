@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登入 | 我的實驗室工具箱</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0369a1 100%);
+      padding: 1.5rem;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+    }
+    .auth-brand {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+    .auth-brand h1 {
+      font-size: 1.35rem;
+      margin: 0.4rem 0 0.2rem;
+      color: #0f172a;
+    }
+    .auth-brand p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: #64748b;
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      background: #f1f5f9;
+      padding: 0.3rem;
+      border-radius: 10px;
+      margin-bottom: 1.3rem;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 0.55rem;
+      border-radius: 8px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .auth-tab.active {
+      background: #ffffff;
+      color: #0284c7;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .form-field {
+      margin-bottom: 1rem;
+    }
+    .form-field label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 0.35rem;
+    }
+    .form-field input {
+      width: 100%;
+      padding: 0.65rem 0.8rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+    .form-field input:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+    .auth-msg {
+      padding: 0.75rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+      display: none;
+    }
+    .auth-msg.error { display: block; background: #fee2e2; color: #991b1b; }
+    .auth-msg.success { display: block; background: #d1fae5; color: #065f46; }
+    .auth-msg.info { display: block; background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div style="font-size:2.4rem;">🔬</div>
+      <h1>我的實驗室工具箱</h1>
+      <p>請先登入或註冊帳號才能使用工具</p>
+    </div>
+
+    <div class="auth-tabs">
+      <button id="tab-login" class="auth-tab active" type="button">登入</button>
+      <button id="tab-register" class="auth-tab" type="button">註冊帳號</button>
+    </div>
+
+    <div id="auth-msg" class="auth-msg"></div>
+
+    <form id="login-form">
+      <div class="form-field">
+        <label for="login-email">Email</label>
+        <input id="login-email" type="email" required placeholder="name@lab.org" autocomplete="email">
+      </div>
+      <div class="form-field">
+        <label for="login-password">密碼</label>
+        <input id="login-password" type="password" required placeholder="請輸入密碼" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.75rem;">
+        登入工具箱
+      </button>
+    </form>
+
+    <form id="register-form" style="display:none;">
+      <div class="form-field">
+        <label for="reg-name">姓名</label>
+        <input id="reg-name" type="text" required placeholder="例如：王小明" autocomplete="name">
+      </div>
+      <div class="form-field">
+        <label for="reg-email">Email</label>
+        <input id="reg-email" type="email" required placeholder="name@lab.org" autocomplete="email">
+      </div>
+      <div class="form-field">
+        <label for="reg-password">密碼（至少 6 碼）</label>
+        <input id="reg-password" type="password" required minlength="6" placeholder="請設定密碼" autocomplete="new-password">
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.75rem;">
+        送出註冊申請
+      </button>
+      <p style="margin:0.8rem 0 0; font-size:0.8rem; color:#64748b; text-align:center;">
+        第一位註冊者將自動成為管理員；後續註冊者需等管理員核准後才可登入。
+      </p>
+    </form>
+  </div>
+
+  <script>
+    (function () {
+      const tabLogin = document.getElementById('tab-login');
+      const tabRegister = document.getElementById('tab-register');
+      const loginForm = document.getElementById('login-form');
+      const registerForm = document.getElementById('register-form');
+      const msgBox = document.getElementById('auth-msg');
+
+      function showMsg(type, text) {
+        msgBox.className = `auth-msg ${type}`;
+        msgBox.textContent = text;
+      }
+
+      function clearMsg() {
+        msgBox.className = 'auth-msg';
+        msgBox.textContent = '';
+      }
+
+      // 若已登入直接導回首頁
+      fetch('/api/auth/me', { credentials: 'same-origin' })
+        .then(r => (r.ok ? r.json() : null))
+        .then(data => {
+          if (data && data.ok) window.location.replace('/index.html');
+        })
+        .catch(() => {});
+
+      tabLogin.addEventListener('click', () => {
+        tabLogin.classList.add('active');
+        tabRegister.classList.remove('active');
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+        clearMsg();
+      });
+
+      tabRegister.addEventListener('click', () => {
+        tabRegister.classList.add('active');
+        tabLogin.classList.remove('active');
+        registerForm.style.display = 'block';
+        loginForm.style.display = 'none';
+        clearMsg();
+      });
+
+      loginForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        clearMsg();
+        const email = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value;
+
+        try {
+          const resp = await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ email, password }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) {
+            showMsg('error', data.error || '登入失敗');
+            return;
+          }
+          const params = new URLSearchParams(window.location.search);
+          const next = params.get('next');
+          window.location.replace(next && next.startsWith('/') ? next : '/index.html');
+        } catch {
+          showMsg('error', '無法連線到伺服器，請稍後再試。');
+        }
+      });
+
+      registerForm.addEventListener('submit', async e => {
+        e.preventDefault();
+        clearMsg();
+        const name = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        const password = document.getElementById('reg-password').value;
+
+        try {
+          const resp = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'same-origin',
+            body: JSON.stringify({ name, email, password }),
+          });
+          const data = await resp.json();
+          if (!resp.ok || !data.ok) {
+            showMsg('error', data.error || '註冊失敗');
+            return;
+          }
+          if (data.isFirstAdmin) {
+            showMsg('success', data.message);
+            setTimeout(() => window.location.replace('/index.html'), 800);
+          } else {
+            showMsg('info', data.message);
+            registerForm.reset();
+          }
+        } catch {
+          showMsg('error', '無法連線到伺服器，請稍後再試。');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

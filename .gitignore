@@ -12,3 +12,6 @@ sample-data/
 Thumbs.db
 .vscode/
 .idea/
+
+.vercel
+.env*

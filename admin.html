@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理員後台 | 我的實驗室工具箱</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="/auth-guard.js"></script>
+  <style>
+    .stats-bar { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.2rem; }
+    .stat-pill { background: #fff; border: 1px solid var(--border-color); border-radius: 8px; padding: 0.6rem 1.1rem; display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+    .stat-num { font-weight: 700; font-size: 1.1rem; }
+    .badge-pending { background: #fef3c7; color: #92400e; padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+    .badge-active { background: #d1fae5; color: #065f46; padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+    .badge-disabled { background: #fee2e2; color: #991b1b; padding: 0.2rem 0.55rem; border-radius: 4px; font-size: 0.8rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-icon">🔬</span>
+        <div>
+          <h2>實驗室工具箱</h2>
+          <span class="sub-text">Lab Toolbox</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="index.html" class="nav-item" style="text-decoration:none;">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-text">工具箱大廳</span>
+        </a>
+        <a href="admin.html" class="nav-item active" style="text-decoration:none;">
+          <span class="nav-icon">👑</span>
+          <span class="nav-text">管理員後台</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="privacy-badge">
+          <span class="shield-icon">🛡️</span>
+          <div>
+            <strong>100% 本機端運算</strong>
+            <p>帳號資料安全存於 Neon</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <a href="index.html" style="display:inline-flex; align-items:center; gap:0.4rem; color:#0284c7; text-decoration:none; font-weight:600; font-size:0.9rem; margin-bottom:1rem;">← 返回工具箱大廳</a>
+
+      <header class="topbar">
+        <div class="page-title-area">
+          <h1>👑 管理員會員管理</h1>
+          <p>查看所有註冊會員、核准待審核帳號，或停用不再使用的帳號。</p>
+        </div>
+      </header>
+
+      <div id="alert-container" class="alert-container"></div>
+      <div id="stats-bar" class="stats-bar"></div>
+
+      <div class="card">
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>姓名</th>
+                <th>Email</th>
+                <th>角色</th>
+                <th>狀態</th>
+                <th>註冊時間</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody">
+              <tr><td colspan="7" style="text-align:center; padding:1.2rem;">載入中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const alertContainer = document.getElementById('alert-container');
+      const statsBar = document.getElementById('stats-bar');
+      const tbody = document.getElementById('users-tbody');
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showAlert(type, msg) {
+        const cls = type === 'error' ? 'alert-error' : 'alert-success';
+        alertContainer.innerHTML = `<div class="alert ${cls}"><span>${escapeHtml(msg)}</span></div>`;
+      }
+
+      async function loadUsers() {
+        const resp = await fetch('/api/admin/users', { credentials: 'same-origin' });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) {
+          showAlert('error', data.error || '無法載入會員名單');
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:#991b1b;">${escapeHtml(data.error || '權限不足')}</td></tr>`;
+          return;
+        }
+
+        const users = data.users;
+        const pending = users.filter(u => u.status === 'pending').length;
+        const active = users.filter(u => u.status === 'active').length;
+        const disabled = users.filter(u => u.status === 'disabled').length;
+
+        statsBar.innerHTML = `
+          <div class="stat-pill"><span>👥 總會員數</span><span class="stat-num">${users.length}</span></div>
+          <div class="stat-pill"><span>⏳ 待審核</span><span class="stat-num" style="color:#b45309;">${pending}</span></div>
+          <div class="stat-pill"><span>✅ 已啟用</span><span class="stat-num" style="color:#065f46;">${active}</span></div>
+          <div class="stat-pill"><span>🚫 已停用</span><span class="stat-num" style="color:#991b1b;">${disabled}</span></div>
+        `;
+
+        tbody.innerHTML = users.map(u => {
+          const isSelf = window.currentUser && window.currentUser.id === u.id;
+          const roleText = u.role === 'admin' ? '👑 管理員' : '一般會員';
+          const statusBadge = u.status === 'pending'
+            ? '<span class="badge-pending">⏳ 待審核</span>'
+            : u.status === 'active'
+              ? '<span class="badge-active">✅ 已啟用</span>'
+              : '<span class="badge-disabled">🚫 已停用</span>';
+
+          let actionBtn = '';
+          if (u.status === 'pending') {
+            actionBtn = `<button class="btn btn-primary btn-action" data-id="${u.id}" data-status="active" style="padding:0.3rem 0.65rem; font-size:0.82rem;">✅ 核准</button>`;
+          } else if (u.status === 'active' && !isSelf) {
+            actionBtn = `<button class="btn btn-outline btn-action" data-id="${u.id}" data-status="disabled" style="padding:0.3rem 0.65rem; font-size:0.82rem; color:#991b1b; border-color:#fca5a5;">🚫 停用</button>`;
+          } else if (u.status === 'disabled') {
+            actionBtn = `<button class="btn btn-outline-primary btn-action" data-id="${u.id}" data-status="active" style="padding:0.3rem 0.65rem; font-size:0.82rem;">🔓 啟用</button>`;
+          } else {
+            actionBtn = '<span style="font-size:0.8rem; color:#64748b;">目前帳號</span>';
+          }
+
+          const dateStr = new Date(u.created_at).toLocaleString('zh-TW');
+          return `
+            <tr>
+              <td>${u.id}</td>
+              <td><strong>${escapeHtml(u.name)}</strong></td>
+              <td>${escapeHtml(u.email)}</td>
+              <td>${roleText}</td>
+              <td>${statusBadge}</td>
+              <td style="font-size:0.82rem; color:#64748b;">${escapeHtml(dateStr)}</td>
+              <td>${actionBtn}</td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.btn-action').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const userId = Number(btn.dataset.id);
+            const status = btn.dataset.status;
+            const r = await fetch('/api/admin/users', {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              credentials: 'same-origin',
+              body: JSON.stringify({ userId, status }),
+            });
+            const resData = await r.json();
+            if (!r.ok || !resData.ok) {
+              showAlert('error', resData.error || '更新失敗');
+              return;
+            }
+            showAlert('success', `已更新會員 #${userId} 狀態。`);
+            loadUsers();
+          });
+        });
+      }
+
+      window.addEventListener('auth:ready', loadUsers);
+      if (window.currentUser) loadUsers();
+    })();
+  </script>
+</body>
+</html>
